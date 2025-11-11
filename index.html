@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tri ân thầy cô - Khoa CNTT</title>
+  <script type="module">
+    // Import Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = { 
+  apiKey : "AIzaSyCfEkDjOtiEOOVBeK3T1O9urWettUg7mag" , 
+  authDomain : "danh-aef72.firebaseapp.com" , 
+  databaseURL : "https://danh-aef72-default-rtdb.asia-southeast1.firebaseddatabase.app" , 
+  projectId : "danh-aef72" , 
+  storageBucket : "danh-aef72.firebasestorage.app" , 
+  messagingSenderId : "169906850293" , 
+  appId : "1:169906850293:web:3a88f67233310696d778bc" , 
+  measurementId : "G-9BTY2FRV2Y" 
+};
+    const firebaseConfig = {
+      apiKey: "AIzaSyCfEkDjOtiEOOVBeK3T1O9urWettUg7mag",
+      authDomain: "danh-aef72.firebaseapp.com",
+      projectId: "danh-aef72",
+      storageBucket: "danh-aef72.firebasestorage.app",
+      messagingSenderId: "169906850293",
+      appId: "1:169906850293:web:3a88f67233310696d778bc",
+      measurementId: "G-9BTY2FRV2Y",
+      databaseURL: "https://danh-aef72-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+
+    // 🔥 Khởi tạo Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const refLoiChuc = ref(db, "loichuc");
+
+    // 📩 Hàm gửi lời chúc
+    window.guiLoiChuc = function() {
+      const ten = document.getElementById("ten").value.trim();
+      const loichuc = document.getElementById("loichuc").value.trim();
+
+      if (!ten || !loichuc) {
+        alert("Vui lòng nhập đầy đủ tên và lời chúc!");
+        return;
+      }
+
+      push(refLoiChuc, {
+        ten: ten,
+        loichuc: loichuc,
+        thoigian: new Date().toLocaleString("vi-VN")
+      });
+
+      document.getElementById("ten").value = "";
+      document.getElementById("loichuc").value = "";
+    }
+
+    // 🧾 Hiển thị danh sách lời chúc
+    const messagesDiv = document.getElementById("messages");
+    onValue(refLoiChuc, (snapshot) => {
+      if (!snapshot.exists()) {
+        messagesDiv.innerHTML = "<p>Chưa có lời chúc nào — hãy là người đầu tiên nhé!</p>";
+        return;
+      }
+
+      const data = snapshot.val();
+      const danhSach = Object.values(data).reverse();
+      messagesDiv.innerHTML = danhSach.map(item => `
+        <div class="msg">
+          <strong>${item.ten}</strong><br>
+          ${item.loichuc}<br>
+          <small>${item.thoigian}</small>
+        </div>
+      `).join("");
+    });
+  </script>
+
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f6f8ff;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #1e3a8a;
+    }
+    .form {
+      background: #fff;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      max-width: 420px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #1e40af;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .msg {
+      background: white;
+      margin: 10px auto;
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      text-align: left;
+      max-width: 420px;
+    }
+    .footer {
+      margin-top: 30px;
+      color: gray;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>💙 Tri ân thầy cô 💙</h1>
+  <div class="form">
+    <input id="ten" type="text" placeholder="Tên của bạn...">
+    <textarea id="loichuc" rows="3" placeholder="Nhập lời chúc..."></textarea>
+    <button onclick="guiLoiChuc()">Gửi lời chúc</button>
+  </div>
+  <div id="messages"><p>Đang tải lời chúc...</p></div>
+  <div class="footer">Tạo bởi sinh viên Bùi Đức Anh - Lớp Đại học CNTT4.K25</div>
+</body>
+</html>
